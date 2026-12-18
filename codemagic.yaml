@@ -1,16 +1,13 @@
 # Codemagic cloud build: builds the iOS app and uploads it to App Store Connect / TestFlight.
-# Before the first run, in Codemagic:
-#   1. Team settings → Integrations → Developer Portal → add an App Store Connect API key
-#      and name it exactly "codemagic_asc" (or change `integrations` below).
-#   2. Create the app record in App Store Connect with bundle id com.damnfishco.idlefishshop
-#      and put its numeric Apple ID into APP_STORE_APPLE_ID below.
+# Uses the team's App Store Connect API key "Net Kafe ASC" (Team integrations → Developer Portal).
+# The app record must exist in App Store Connect with bundle id com.damnfishco.idlefishshop.
 workflows:
   ios-release:
     name: iOS release (App Store)
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: codemagic_asc
+      app_store_connect: Net Kafe ASC
     environment:
       node: 24
       xcode: latest
@@ -19,7 +16,6 @@ workflows:
         bundle_identifier: com.damnfishco.idlefishshop
       vars:
         BUNDLE_ID: com.damnfishco.idlefishshop
-        APP_STORE_APPLE_ID: 0000000000 # ← App Store Connect → App Information → Apple ID
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
     triggering:
@@ -36,9 +32,14 @@ workflows:
         script: xcode-project use-profiles
       - name: Set build number
         script: |
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          LATEST_TF=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          [ "$LATEST_TF" -gt "$LATEST" ] 2>/dev/null && LATEST=$LATEST_TF
+          APP_ID=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json \
+            | python3 -c 'import json,sys; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+          if [ -z "$APP_ID" ]; then
+            echo "No App Store Connect app found for $BUNDLE_ID. Create it in App Store Connect first."; exit 1
+          fi
+          echo "App Store Connect app id: $APP_ID"
+          LATEST=$(app-store-connect get-latest-build-number "$APP_ID" 2>/dev/null || echo 0)
+          case "$LATEST" in ''|*[!0-9]*) LATEST=0 ;; esac
           cd ios/App && agvtool new-version -all $(($LATEST + 1))
       - name: Build signed IPA
         script: |
