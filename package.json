@@ -1,0 +1,23 @@
+{
+  "name": "damn-fish-co",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Damn Fish Co: Idle Fish Shop",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "ios": "npm run build && npx cap sync ios",
+    "open:ios": "npx cap open ios",
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#3cc8d2' --splashBackgroundColor '#3cc8d2'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor-community/admob": "^9.1.0",
+    "@revenuecat/purchases-capacitor": "^15.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "esbuild": "^0.28.2"
+  }
+}

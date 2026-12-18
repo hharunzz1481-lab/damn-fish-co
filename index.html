@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3cc8d2">
+<title>Damn Fish Co: Idle Fish Shop</title>
+<link rel="preload" href="fonts/titan-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="tags"></div>
+  <div id="topbar">
+    <div id="money" class="pill"><span class="ico" data-icon="cash"></span><span id="moneyVal">0</span></div>
+    <div id="boosts"></div>
+  </div>
+  <div id="branchName" class="pill small"></div>
+  <div id="leftBtns">
+    <button id="btnSettings" class="roundBtn purple" aria-label="Settings"><span class="ico" data-icon="gear"></span></button>
+    <button id="btnUpgrades" class="roundBtn green" aria-label="Upgrades"><span class="ico" data-icon="upgrade"></span><span class="badge hidden">!</span></button>
+    <button id="btnShop" class="roundBtn pink" aria-label="Shop"><span class="ico" data-icon="gift"></span><span class="badge hidden">!</span></button>
+    <button id="btnSea" class="roundBtn sea hidden" aria-label="Deep Sea Expedition"></button>
+    <button id="btnIncome" class="incomeBtn hidden" aria-label="2x income"></button>
+  </div>
+  <button id="topupBtn" class="hidden"></button>
+  <div id="edgeArrow" class="hidden"><span class="ico" data-icon="pointer"></span></div>
+  <div id="offer" class="hidden"></div>
+  <div id="hint" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<div id="panel" class="sheet hidden">
+  <div class="sheetHead"><h2 id="panelTitle"></h2><button class="closeBtn" data-close aria-label="Close">✕</button></div>
+  <div id="tabs"></div>
+  <div id="panelBody"></div>
+</div>
+
+<div id="modal" class="hidden"><div class="card"><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalBtns"></div></div></div>
+
+<div id="adOverlay" class="hidden">
+  <div class="adBox">
+    <div class="adTag">AD</div>
+    <div class="adArt"><span class="ico" data-icon="fish"></span></div>
+    <div id="adText"></div>
+    <div id="adReward"></div>
+    <div class="adBar"><div id="adFill"></div></div>
+    <div id="adNote"></div>
+    <div id="adBtns"></div>
+  </div>
+</div>
+
+<div id="fade" class="hidden"></div>
+
+<div id="loading"><div class="logo">DAMN FISH CO.</div><div class="sub">Idle Fish Shop</div></div>
+
+<script type="module" src="src/game.js"></script>
+</body>
+</html>

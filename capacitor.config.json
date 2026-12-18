@@ -1,0 +1,12 @@
+{
+  "appId": "com.damnfishco.idlefishshop",
+  "appName": "Damn Fish Co",
+  "webDir": "www",
+  "backgroundColor": "#3cc8d2",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#3cc8d2"
+  }
+}
