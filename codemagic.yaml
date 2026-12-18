@@ -1,0 +1,55 @@
+# Codemagic cloud build: builds the iOS app and uploads it to App Store Connect / TestFlight.
+# Before the first run, in Codemagic:
+#   1. Team settings → Integrations → Developer Portal → add an App Store Connect API key
+#      and name it exactly "codemagic_asc" (or change `integrations` below).
+#   2. Create the app record in App Store Connect with bundle id com.damnfishco.idlefishshop
+#      and put its numeric Apple ID into APP_STORE_APPLE_ID below.
+workflows:
+  ios-release:
+    name: iOS release (App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: codemagic_asc
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.damnfishco.idlefishshop
+      vars:
+        BUNDLE_ID: com.damnfishco.idlefishshop
+        APP_STORE_APPLE_ID: 0000000000 # ← App Store Connect → App Information → Apple ID
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Build web bundle and sync iOS project
+        script: npm run ios
+      - name: Apply signing profiles
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          LATEST_TF=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          [ "$LATEST_TF" -gt "$LATEST" ] 2>/dev/null && LATEST=$LATEST_TF
+          cd ios/App && agvtool new-version -all $(($LATEST + 1))
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
