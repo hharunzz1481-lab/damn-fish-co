@@ -1,0 +1,36 @@
+require('fs').mkdirSync(require('path').resolve(__dirname,'out','mon'),{recursive:true});require('fs').mkdirSync(require('path').resolve(__dirname,'out','sea'),{recursive:true});require('fs').mkdirSync(require('path').resolve(__dirname,'out','prem'),{recursive:true});
+const { chromium } = require('playwright'); const fs=require('fs'),path=require('path');
+const ROOT=require('path').resolve(__dirname,'..'), OUT=require('path').resolve(__dirname,'out')+'/sea/';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.woff2':'font/woff2','.glb':'model/gltf-binary'};
+const lang = process.argv[2] || 'tr';
+const W = +(process.argv[3]||390), H = +(process.argv[4]||844);
+const tag = process.argv[5] || 'p';
+(async()=>{
+  const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true});
+  const p=await ctx.newPage(); const errs=[];
+  p.on('pageerror',e=>errs.push('PAGEERR '+e.message)); p.on('console',m=>{ if(m.type()==='error') errs.push('CONSOLE '+m.text()); });
+  await p.route('http://g/**',r=>{let f=new URL(r.request().url()).pathname;if(f==='/')f='/index.html';const fp=path.join(ROOT,decodeURIComponent(f));if(!fs.existsSync(fp))return r.fulfill({status:404});r.fulfill({body:fs.readFileSync(fp),contentType:T[path.extname(fp)]||'application/octet-stream'});});
+  await p.addInitScript((lang)=>{ localStorage.setItem('dfc_save_v1', JSON.stringify({v:1,branch:0,legacy:0,money:800,totalEarned:5000,bought:['spot2','spot3','trap1','counterTrap'],upg:{cashier:1},paid:{},tut:{picked:1,stocked:1,served:1,cashed:1,built:1},store:null,lastSeen:Date.now(),ema:6,lang,sound:false})); }, lang);
+  await p.goto('http://g/'); await p.waitForTimeout(4500);
+  const shot=async(n)=>{ await p.screenshot({path:OUT+tag+'_'+lang+'_'+n+'.png'}); };
+  await shot('d1_shop');
+  await p.evaluate(()=>{ const pl=__dfc.player; pl.pos.x=21; pl.pos.z=-1.5; });
+  await p.waitForTimeout(1500); await shot('d2_pier');
+  console.log('intro before', await p.evaluate(()=>__dfc.Sea.introOpen()));
+  await p.evaluate(()=>{ const pl=__dfc.player; pl.pos.x=24.4; pl.pos.z=-1.5; });
+  await p.waitForTimeout(900); await shot('d3_pier_intro');
+  console.log('intro after walk', await p.evaluate(()=>__dfc.Sea.introOpen()));
+  await p.click('#seaIntro [data-si="close"]',{force:true}); await p.waitForTimeout(600);
+  console.log('stays closed', await p.evaluate(()=>__dfc.Sea.introOpen()));
+  // force the teaser
+  await p.evaluate(()=>{ const pl=__dfc.player; pl.pos.x=6; pl.pos.z=2; });
+  await p.waitForTimeout(1500);
+  await p.evaluate(()=>__dfc.seaTeaseNow());
+  console.log('dbg0', JSON.stringify(await p.evaluate(()=>__dfc.seaDbg)));
+  await p.waitForTimeout(450); await shot('d4_tease');
+  console.log('dbg1', JSON.stringify(await p.evaluate(()=>__dfc.seaDbg)));
+  console.log('tease', await p.evaluate(()=>!!__dfc.tease), await p.evaluate(()=>document.getElementById('toast').textContent));
+  await p.waitForTimeout(400); await shot('d5_tease2');
+  console.log('errors', errs.length, errs.slice(0,8).join('\n'));
+  await b.close();
+})();
